@@ -30,7 +30,7 @@ button.danger,.btn.danger{background:#f3d6d6;color:#8b1e1e}button.danger:disable
 .slip-actions{display:flex;flex-direction:column;gap:6px;min-width:148px}
 .slip-actions button{margin:0;padding:10px;font-size:15px}
 .foot{text-align:center;font-size:13px;color:#1e5631;opacity:.72;margin:4px 0 8px;padding:10px 8px;line-height:1.4}
-#dollarWrap,#previewCard{display:none}#dollarWrap.on,#previewCard.on{display:block}
+#previewCard{display:none}#previewCard.on{display:block}
 .preview-sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .preview-sheet.receipt-preview{display:flex;flex-direction:column;align-items:center;gap:16px}
 .voucher{border:2px dashed #1e5631;border-radius:8px;padding:10px;background:#fff;page-break-inside:avoid;break-inside:avoid}
@@ -42,10 +42,10 @@ button.danger,.btn.danger{background:#f3d6d6;color:#8b1e1e}button.danger:disable
 .v-credit{font-size:16px;font-weight:800;margin:0 0 6px}
 .v-line{font-size:12px;margin:2px 0}.v-note{font-size:12px;margin-top:6px;font-style:italic}
 .v-foot{font-size:11px;margin-top:8px;border-top:1px solid #cfe0cf;padding-top:6px}
-.receipt-slip{width:72mm;max-width:100%;background:#fff;color:#000;border:2px dashed #000;padding:10px 8px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.receipt-slip{box-sizing:border-box;width:80mm;max-width:100%;background:#fff;color:#000;border:2px dashed #000;padding:3mm 4mm 5mm;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .r-course{font-weight:800;font-size:15px;text-align:center;letter-spacing:.02em;line-height:1.2}
 .r-addr,.r-phone{font-size:12px;text-align:center;line-height:1.3;margin-top:2px}
-.r-dash{border:0;border-top:2px dashed #000;margin:8px 0}
+.r-dash{border:0;border-top:2px dashed #000;margin:5px 0}
 .r-title{margin:0;font-size:22px;letter-spacing:.12em;font-weight:800;text-align:center}
 .r-num{font-size:26px;font-weight:800;text-align:center;margin:4px 0 0;letter-spacing:.04em}
 .r-row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:4px 0}
@@ -53,8 +53,11 @@ button.danger,.btn.danger{background:#f3d6d6;color:#8b1e1e}button.danger:disable
 .r-note{font-size:13px;margin:6px 0 0;font-weight:700}
 .r-present{font-size:13px;font-weight:800;text-align:center;margin:0}
 .print-root{display:none}
-.print-root.measuring{display:block;position:absolute;left:-10000px;top:0;width:72mm;visibility:hidden}
-body.receipt-mode .print-root.measuring .receipt-slip{width:72mm;max-width:72mm;border:0;padding:1mm 0 10mm;background:#fff;color:#000}
+.print-root.measuring{display:block;position:absolute;left:-10000px;top:0;width:80mm;visibility:hidden}
+body.receipt-mode .print-root.measuring .receipt-slip{box-sizing:border-box;width:80mm;max-width:80mm;border:0;padding:3mm 4mm 5mm;background:#fff;color:#000}
+body.receipt-mode .print-root.measuring .r-course{font-size:14px}
+body.receipt-mode .print-root.measuring .r-title{font-size:20px}
+body.receipt-mode .print-root.measuring .r-num{font-size:24px}
 @media (max-width:560px){.dates,.preview-sheet{grid-template-columns:1fr}.preview-sheet.receipt-preview{display:flex}.slip-row{flex-direction:column}.slip-actions{flex-direction:row;min-width:0;width:100%}.slip-actions button{flex:1}.layout-chip{font-size:15px}}
 @media print{
   html,body{background:#fff;padding:0;margin:0;font-size:12px}
@@ -69,8 +72,8 @@ body.receipt-mode .print-root.measuring .receipt-slip{width:72mm;max-width:72mm;
   .v-title{font-size:18px;margin-top:10px}.v-num{font-size:26px}.v-credit{font-size:18px}
   .v-line,.v-note{font-size:13px}.v-foot{margin-top:auto;font-size:12px}
   body.receipt-mode,body.receipt-mode .print-root{color:#000;background:#fff}
-  body.receipt-mode .print-root{width:72mm;margin:0 auto}
-  body.receipt-mode .receipt-slip{width:72mm;max-width:72mm;border:0;padding:1mm 0 10mm;background:#fff;color:#000;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  body.receipt-mode .print-root{width:80mm;margin:0 auto}
+  body.receipt-mode .receipt-slip{box-sizing:border-box;width:80mm;max-width:80mm;border:0;padding:3mm 4mm 5mm;background:#fff;color:#000;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
   body.receipt-mode .receipt-slip:last-child{break-after:auto;page-break-after:auto}
   body.receipt-mode .r-course{font-size:14px}
   body.receipt-mode .r-title{font-size:20px}
@@ -96,16 +99,8 @@ body.receipt-mode .print-root.measuring .receipt-slip{width:72mm;max-width:72mm;
 <label for="countCustom">Or type a number (up to 40)</label>
 <input id="countCustom" type="number" min="1" max="40" inputmode="numeric" placeholder="Custom number">
 
-<label>Credit type</label>
-<div class="row" id="creditChips">
-<button type="button" class="chip" data-c="9">9 Holes</button>
-<button type="button" class="chip on" data-c="18">18 Holes</button>
-<button type="button" class="chip" data-c="$">Dollar Value ($)</button>
-</div>
-<div id="dollarWrap">
-<label for="dollars">Dollar amount</label>
-<input id="dollars" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 25.00">
-</div>
+<label for="dollars">Dollar Value ($)</label>
+<input id="dollars" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 25.00" required>
 
 <label>Cart included?</label>
 <div class="row" id="cartChips">
@@ -130,7 +125,7 @@ body.receipt-mode .print-root.measuring .receipt-slip{width:72mm;max-width:72mm;
 <button type="button" class="chip layout-chip" data-layout="receipt">Receipt Printer (80mm)</button>
 <button type="button" class="chip layout-chip on" data-layout="letter">Office Printer (4 per sheet)</button>
 </div>
-<p class="hint" id="receiptTip" hidden>In the print window, pick your Citizen CT-E651, set Margins to None, and turn off Headers &amp; Footers.</p>
+<p class="hint" id="receiptTip" hidden>In the print window, pick CITIZEN CT-E651, open More settings, set Margins to None, and UNCHECK Headers and footers (otherwise it feeds extra blank paper).</p>
 
 <button type="button" class="print" id="printBtn">Print Rain Checks</button>
 <button type="button" class="alt" id="reprintBtn" hidden>Print last batch again</button>
@@ -168,7 +163,7 @@ const load=()=>Object.assign({nextSeq:1,seqYear:new Date().getFullYear(),slips:[
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 let S=load();
 if(S.printLayout!=='receipt'&&S.printLayout!=='letter')S.printLayout='letter';
-let count=1,credit='18',cart=true,expiresTouched=false;
+let count=1,cart=true,expiresTouched=false;
 
 function slipId(year,seq){return 'VH-'+year+'-'+pad(seq)}
 function parseSlip(v){const m=String(v||'').trim().toUpperCase().match(/^VH-(\d{4})-(\d{1,6})$/);return m?{year:+m[1],seq:+m[2]}:null}
@@ -243,14 +238,17 @@ function applyPageStyle(){
   const root=$('printRoot');
   const slips=[...root.querySelectorAll('.receipt-slip')];
   if(!slips.length){
-    $('print-page-style').textContent='@page { size: 80mm auto; margin: 2mm 4mm; }';
+    // Never emit size:80mm auto — Chrome drops it and the Citizen driver feeds a 3276mm roll.
+    $('print-page-style').textContent='@page { size: 80mm 90mm; margin: 0; }';
     return;
   }
   root.classList.add('measuring');
   const px=Math.max(...slips.map(s=>s.getBoundingClientRect().height));
   root.classList.remove('measuring');
-  const pageMm=Math.max(40, Math.ceil(px*25.4/96 + 6));
-  $('print-page-style').textContent='@page { size: 80mm '+pageMm+'mm; margin: 2mm 4mm; }';
+  const slipMm=px*25.4/96;
+  const pageMm=Math.max(40, Math.ceil(slipMm + 4));
+  slips.forEach(s=>{s.style.maxHeight=pageMm+'mm'});
+  $('print-page-style').textContent='@page { size: 80mm '+pageMm+'mm; margin: 0; }';
 }
 function applyLayout(){
   const receipt=isReceipt();
@@ -264,7 +262,6 @@ function applyLayout(){
   $('preview').classList.toggle('receipt-preview',receipt);
 }
 function showPreview(batch){
-  applyLayout();
   $('previewCard').classList.add('on');
   if(isReceipt()){
     const html=batch.map(receiptHTML).join('');
@@ -274,6 +271,7 @@ function showPreview(batch){
     $('preview').innerHTML=batch.map(voucherHTML).join('');
     $('printRoot').innerHTML=sheetsHTML(batch);
   }
+  applyLayout();
   applyPageStyle();
   $('reprintBtn').hidden=false;
 }
@@ -288,13 +286,10 @@ function readForm(){
   if(!n){alert('Pick how many rain checks to print (1 to 40).');return null}
   if(!$('issued').value||!$('expires').value){alert('Set the issue date and expiration date.');return null}
   if($('expires').value<$('issued').value){alert('Expiration date needs to be on or after the issue date.');return null}
-  let dollars=null;
-  if(credit==='$'){
-    dollars=+$('dollars').value;
-    if(!(dollars>0)){alert('Enter the dollar amount for these rain checks.');return null}
-  }
+  const dollars=+$('dollars').value;
+  if(!(dollars>0)){alert('Enter the dollar amount for these rain checks.');return null}
   if(!applyNextOverride()){alert('Next slip # should look like VH-2026-001.');return null}
-  return {n,credit,dollars,cart,note:$('note').value.trim(),issued:$('issued').value,expires:$('expires').value};
+  return {n,credit:'$',dollars,cart,note:$('note').value.trim(),issued:$('issued').value,expires:$('expires').value};
 }
 function issueBatch(){
   const f=readForm();if(!f)return null;
@@ -313,7 +308,7 @@ function doPrint(batch){
   if(!batch||!batch.length)return;
   showPreview(batch);
   applyPageStyle();
-  setTimeout(()=>window.print(),50);
+  setTimeout(()=>{applyPageStyle();window.print()},50);
 }
 function lastBatchSlips(){
   const ids=S.lastBatch||[];
@@ -393,7 +388,6 @@ if(S.lastBatch&&S.lastBatch.length)refreshLastBatch();
 
 $('countChips').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;count=+b.dataset.n;$('countCustom').value='';[...$('countChips').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('countCustom').oninput=()=>{if($('countCustom').value)[...$('countChips').children].forEach(x=>x.classList.remove('on'))};
-$('creditChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;credit=b.dataset.c;[...$('creditChips').children].forEach(x=>x.classList.toggle('on',x===b));$('dollarWrap').classList.toggle('on',credit==='$')};
 $('cartChips').onclick=e=>{const b=e.target.closest('[data-cart]');if(!b)return;cart=b.dataset.cart==='1';[...$('cartChips').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('layoutChips').onclick=e=>{
   const b=e.target.closest('[data-layout]');if(!b)return;
