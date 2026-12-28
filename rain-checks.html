@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain Check Printer · Victory Hills</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Victory Hills">
+<meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f1f7f1;color:#1b2e1b;font-size:18px;padding-bottom:24px}
+header{background:#1e5631;color:#fff;padding:14px 16px 16px;text-align:center}header .logo{width:64px;height:64px;display:block;margin:0 auto 8px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:14px;opacity:.85}
+main{padding:14px;max-width:720px;margin:auto}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px #0002}
+h2{color:#1e5631;margin:0 0 10px;font-size:20px}label{display:block;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;font-size:17px;padding:10px;border:2px solid #a4c3a2;border-radius:10px}
+button,.btn{display:block;width:100%;font-size:18px;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#2e7d32;color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+button[hidden],.btn[hidden]{display:none!important}
+button.alt,.btn.alt{background:#a4c3a2;color:#1b2e1b}button.print{background:#1e5631;font-size:20px;padding:16px}
+.hint{font-size:14px;color:#1e5631;opacity:.85;margin:8px 0 0;line-height:1.4}
+.note{background:#fff6d8;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;margin:0 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button,.row .chip{flex:1;min-width:64px;margin-top:0;width:auto}
+.chip{display:block;font-size:18px;padding:14px 8px;border:0;border-radius:12px;background:#e7f2e7;color:#1b2e1b;font-weight:700;text-align:center;cursor:pointer}
+.chip.on{background:#2e7d32;color:#fff}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slip-row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #cfe0cf}
+.slip-row:last-child{border-bottom:0}.slip-meta{font-size:14px;opacity:.85;margin-top:2px}
+.tag{display:inline-block;background:#ffe9a8;color:#5a4500;font-size:12px;padding:2px 8px;border-radius:8px;font-weight:700}
+.tag.ok{background:#c8e6c9;color:#1b5e20}
+.slip-actions{display:flex;flex-direction:column;gap:6px;min-width:132px}
+.slip-actions button{margin:0;padding:10px;font-size:15px}
+.foot{text-align:center;font-size:13px;color:#1e5631;opacity:.72;margin:4px 0 8px;padding:10px 8px;line-height:1.4}
+#dollarWrap,#previewCard{display:none}#dollarWrap.on,#previewCard.on{display:block}
+.preview-sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.voucher{border:2px dashed #1e5631;border-radius:8px;padding:10px;background:#fff;page-break-inside:avoid;break-inside:avoid}
+.v-top{display:flex;gap:8px;align-items:center}.v-top img{width:42px;height:42px}
+.v-course{font-weight:800;font-size:13px;line-height:1.2;color:#1e5631}
+.v-addr{font-size:11px;line-height:1.3;margin-top:2px}
+.v-title{margin:8px 0 2px;font-size:16px;letter-spacing:.08em;font-weight:800;color:#1e5631}
+.v-num{font-size:20px;font-weight:800;margin:2px 0 6px}
+.v-credit{font-size:16px;font-weight:800;margin:0 0 6px}
+.v-line{font-size:12px;margin:2px 0}.v-note{font-size:12px;margin-top:6px;font-style:italic}
+.v-foot{font-size:11px;margin-top:8px;border-top:1px solid #cfe0cf;padding-top:6px}
+.print-root{display:none}
+@media (max-width:560px){.dates,.preview-sheet{grid-template-columns:1fr}.slip-row{flex-direction:column}.slip-actions{flex-direction:row;min-width:0;width:100%}.slip-actions button{flex:1}}
+@media print{
+  @page{size:letter portrait;margin:.35in}
+  html,body{background:#fff;padding:0;margin:0;font-size:12px}
+  header,main,.no-print{display:none!important}
+  .print-root{display:block}
+  .sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:10.15in;page-break-after:always;break-after:page;gap:0}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  .voucher{border:2px dashed #1e5631;border-radius:0;margin:0;padding:.18in .2in;height:100%;overflow:hidden;display:flex;flex-direction:column}
+  .voucher.empty{border-color:transparent}
+  .v-top img{width:48px;height:48px}
+  .v-course{font-size:14px}.v-addr{font-size:11px}
+  .v-title{font-size:18px;margin-top:10px}.v-num{font-size:26px}.v-credit{font-size:18px}
+  .v-line,.v-note{font-size:13px}.v-foot{margin-top:auto;font-size:12px}
+}
+</style></head><body>
+<header class="no-print"><img class="logo" src="logo.png" alt="Victory Hills Golf Course"><h1>Rain Check Printer</h1><p>Victory Hills Golf Course · Elizabeth, PA</p></header>
+<main class="no-print">
+<a class="btn alt" href="index.html">← Back to Clubhouse</a>
+<div class="card">
+<h2>Issue rain checks</h2>
+<p class="note">When a golfer returns, ring up their round and tap Other → Paper Rain Checks on the TeeSnap iPad, then mark the slip redeemed below.</p>
+
+<label>How many golfers?</label>
+<div class="row" id="countChips">
+<button type="button" class="chip on" data-n="1">1</button>
+<button type="button" class="chip" data-n="2">2</button>
+<button type="button" class="chip" data-n="4">4</button>
+<button type="button" class="chip" data-n="8">8</button>
+</div>
+<label for="countCustom">Or type a number (up to 40)</label>
+<input id="countCustom" type="number" min="1" max="40" inputmode="numeric" placeholder="Custom number">
+
+<label>Credit type</label>
+<div class="row" id="creditChips">
+<button type="button" class="chip" data-c="9">9 Holes</button>
+<button type="button" class="chip on" data-c="18">18 Holes</button>
+<button type="button" class="chip" data-c="$">Dollar Value ($)</button>
+</div>
+<div id="dollarWrap">
+<label for="dollars">Dollar amount</label>
+<input id="dollars" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 25.00">
+</div>
+
+<label>Cart included?</label>
+<div class="row" id="cartChips">
+<button type="button" class="chip on" data-cart="1">Yes</button>
+<button type="button" class="chip" data-cart="0">No</button>
+</div>
+
+<label for="note">Group / golfer name or note (optional)</label>
+<input id="note" maxlength="80" placeholder='e.g. 10:20 AM Foursome'>
+
+<div class="dates">
+<div><label for="issued">Issue date</label><input id="issued" type="date"></div>
+<div><label for="expires">Expiration date</label><input id="expires" type="date"></div>
+</div>
+
+<label for="nextSlip">Next slip #</label>
+<input id="nextSlip" autocomplete="off" spellcheck="false">
+<p class="hint">Slip numbers count up automatically and stay on this device. Change Next slip # only if you need to skip or restart.</p>
+
+<button type="button" class="print" id="printBtn">Print Rain Checks</button>
+<button type="button" class="alt" id="reprintBtn" hidden>Print last batch again</button>
+</div>
+
+<div class="card" id="previewCard">
+<h2>Voucher preview</h2>
+<p class="hint">Each slip is unique. Cut along the dashed lines after printing. Four vouchers fit on one sheet of letter paper.</p>
+<div class="preview-sheet" id="preview"></div>
+</div>
+
+<div class="card">
+<h2>Slip log</h2>
+<label for="search">Find a slip number</label>
+<input id="search" placeholder="e.g. VH-2026-001" autocomplete="off">
+<div id="log"></div>
+<button type="button" class="alt" id="exportBtn">Export CSV</button>
+<p class="hint">The log stays on this computer or iPad. Export CSV anytime to back it up or open it in Excel / Google Sheets.</p>
+</div>
+<p class="foot">Victory Hills Golf Course · 357 Pineview Drive, Elizabeth, PA 15037 · (412) 384-7730</p>
+</main>
+<div class="print-root" id="printRoot"></div>
+<script>
+const K='vh-rain-checks';
+const COURSE={name:'Victory Hills Golf Course',addr:'357 Pineview Drive, Elizabeth, PA 15037',phone:'(412) 384-7730'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(3,'0');
+const iso=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const parseISO=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addYear=s=>{const d=parseISO(s);d.setFullYear(d.getFullYear()+1);return iso(d)};
+const pretty=s=>{if(!s)return '';const d=parseISO(s);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const load=()=>Object.assign({nextSeq:1,seqYear:new Date().getFullYear(),slips:[],lastBatch:[]},JSON.parse(localStorage.getItem(K)||'{}'));
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+let S=load();
+let count=1,credit='18',cart=true,expiresTouched=false;
+
+function slipId(year,seq){return 'VH-'+year+'-'+pad(seq)}
+function parseSlip(v){const m=String(v||'').trim().toUpperCase().match(/^VH-(\d{4})-(\d{1,6})$/);return m?{year:+m[1],seq:+m[2]}:null}
+function yearFromIssue(){const y=+$('issued').value.slice(0,4);return y||new Date().getFullYear()}
+function syncNextFromYear(){
+  const y=yearFromIssue();
+  if(S.seqYear!==y){S.seqYear=y;S.nextSeq=1;save()}
+  $('nextSlip').value=slipId(S.seqYear,S.nextSeq);
+}
+function applyNextOverride(){
+  const p=parseSlip($('nextSlip').value);
+  if(!p){$('nextSlip').value=slipId(S.seqYear,S.nextSeq);return false}
+  S.seqYear=p.year;S.nextSeq=p.seq;save();
+  $('nextSlip').value=slipId(S.seqYear,S.nextSeq);
+  return true;
+}
+function creditLabel(slip){
+  if(slip.credit==='$')return '$'+Number(slip.dollars).toFixed(2)+(slip.cart?' + Cart':'');
+  return slip.credit+' Holes'+(slip.cart?' + Cart':' · Walking');
+}
+function voucherHTML(slip){
+  return `<article class="voucher">
+    <div class="v-top"><img src="logo.png" alt=""><div><div class="v-course">${esc(COURSE.name)}</div><div class="v-addr">${esc(COURSE.addr)}<br>${esc(COURSE.phone)}</div></div></div>
+    <div class="v-title">RAIN CHECK</div>
+    <div class="v-num">${esc(slip.id)}</div>
+    <p class="v-credit">${esc(creditLabel(slip))}</p>
+    <div class="v-line"><b>Issued:</b> ${esc(pretty(slip.issued))}</div>
+    <div class="v-line"><b>Expires:</b> ${esc(pretty(slip.expires))}</div>
+    ${slip.note?`<div class="v-note">${esc(slip.note)}</div>`:''}
+    <div class="v-foot">Present this slip at the pro shop. Not valid after the expiration date. One golfer per slip.</div>
+  </article>`;
+}
+function sheetsHTML(batch){
+  let html='';
+  for(let i=0;i<batch.length;i+=4){
+    const chunk=batch.slice(i,i+4);
+    while(chunk.length<4)chunk.push(null);
+    html+='<div class="sheet">'+chunk.map(s=>s?voucherHTML(s):'<article class="voucher empty"></article>').join('')+'</div>';
+  }
+  return html;
+}
+function showPreview(batch){
+  $('previewCard').classList.add('on');
+  $('preview').innerHTML=batch.map(voucherHTML).join('');
+  $('printRoot').innerHTML=sheetsHTML(batch);
+  $('reprintBtn').hidden=false;
+}
+function currentCount(){
+  const custom=$('countCustom').value.trim();
+  const n=custom?+custom:count;
+  if(!Number.isInteger(n)||n<1||n>40)return null;
+  return n;
+}
+function readForm(){
+  const n=currentCount();
+  if(!n){alert('Pick how many rain checks to print (1 to 40).');return null}
+  if(!$('issued').value||!$('expires').value){alert('Set the issue date and expiration date.');return null}
+  if($('expires').value<$('issued').value){alert('Expiration date needs to be on or after the issue date.');return null}
+  let dollars=null;
+  if(credit==='$'){
+    dollars=+$('dollars').value;
+    if(!(dollars>0)){alert('Enter the dollar amount for these rain checks.');return null}
+  }
+  if(!applyNextOverride()){alert('Next slip # should look like VH-2026-001.');return null}
+  return {n,credit,dollars,cart,note:$('note').value.trim(),issued:$('issued').value,expires:$('expires').value};
+}
+function issueBatch(){
+  const f=readForm();if(!f)return null;
+  const batch=[];
+  for(let i=0;i<f.n;i++){
+    const slip={id:slipId(S.seqYear,S.nextSeq),issued:f.issued,expires:f.expires,credit:f.credit,dollars:f.dollars,cart:f.cart,note:f.note,status:'Open',printedAt:new Date().toISOString(),redeemedAt:null};
+    S.slips.unshift(slip);batch.push(slip);S.nextSeq+=1;
+  }
+  S.lastBatch=batch.map(s=>s.id);save();
+  $('nextSlip').value=slipId(S.seqYear,S.nextSeq);
+  showPreview(batch);drawLog();
+  $('previewCard').scrollIntoView({behavior:'smooth',block:'start'});
+  return batch;
+}
+function doPrint(batch){
+  if(!batch||!batch.length)return;
+  showPreview(batch);
+  setTimeout(()=>window.print(),50);
+}
+function lastBatchSlips(){
+  const ids=S.lastBatch||[];
+  return ids.map(id=>S.slips.find(s=>s.id===id)).filter(Boolean);
+}
+function drawLog(){
+  const q=$('search').value.trim().toUpperCase();
+  const rows=S.slips.filter(s=>!q||s.id.toUpperCase().includes(q)||(s.note||'').toUpperCase().includes(q));
+  if(!S.slips.length){$('log').innerHTML='<p class="hint">No rain checks issued yet.</p>';return}
+  if(!rows.length){$('log').innerHTML='<p class="hint">No matching slips.</p>';return}
+  $('log').innerHTML=rows.map(s=>`<div class="slip-row">
+    <div><b>${esc(s.id)}</b> <span class="tag ${s.status==='Redeemed'?'ok':''}">${esc(s.status)}</span>
+      <div class="slip-meta">${esc(pretty(s.issued))} · ${esc(creditLabel(s))}${s.note?' · '+esc(s.note):''}</div></div>
+    <div class="slip-actions">${s.status==='Open'
+      ?`<button type="button" data-redeem="${esc(s.id)}">Mark Redeemed</button>`
+      :`<button type="button" class="alt" data-undo="${esc(s.id)}">Undo</button>`}</div>
+  </div>`).join('');
+}
+function exportCSV(){
+  const head=['Slip Number','Issue Date','Expiration Date','Credit','Cart','Note','Status','Redeemed At'];
+  const lines=[head.join(',')].concat(S.slips.slice().reverse().map(s=>[
+    s.id,s.issued,s.expires,s.credit==='$'?('$'+Number(s.dollars).toFixed(2)): (s.credit+' Holes'),
+    s.cart?'Yes':'No',s.note||'',s.status,s.redeemedAt||''
+  ].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')));
+  const blob=new Blob([lines.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='victory-hills-rain-checks.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+$('issued').value=iso(new Date());
+$('expires').value=addYear($('issued').value);
+syncNextFromYear();
+drawLog();
+if(S.lastBatch&&S.lastBatch.length)showPreview(lastBatchSlips());
+
+$('countChips').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;count=+b.dataset.n;$('countCustom').value='';[...$('countChips').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('countCustom').oninput=()=>{if($('countCustom').value)[...$('countChips').children].forEach(x=>x.classList.remove('on'))};
+$('creditChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;credit=b.dataset.c;[...$('creditChips').children].forEach(x=>x.classList.toggle('on',x===b));$('dollarWrap').classList.toggle('on',credit==='$')};
+$('cartChips').onclick=e=>{const b=e.target.closest('[data-cart]');if(!b)return;cart=b.dataset.cart==='1';[...$('cartChips').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('issued').onchange=()=>{if(!expiresTouched)$('expires').value=addYear($('issued').value);syncNextFromYear()};
+$('expires').onchange=()=>{expiresTouched=true};
+$('nextSlip').onchange=applyNextOverride;
+$('printBtn').onclick=()=>{const batch=issueBatch();if(batch)doPrint(batch)};
+$('reprintBtn').onclick=()=>doPrint(lastBatchSlips());
+$('search').oninput=drawLog;
+$('exportBtn').onclick=exportCSV;
+$('log').onclick=e=>{
+  const r=e.target.closest('[data-redeem],[data-undo]');if(!r)return;
+  const id=r.dataset.redeem||r.dataset.undo;
+  const slip=S.slips.find(s=>s.id===id);if(!slip)return;
+  if(r.dataset.redeem){slip.status='Redeemed';slip.redeemedAt=new Date().toISOString()}
+  else{slip.status='Open';slip.redeemedAt=null}
+  save();drawLog();
+};
+window.addEventListener('beforeprint',()=>{if(!$('printRoot').innerHTML&&S.lastBatch.length)showPreview(lastBatchSlips())});
+</script></body></html>
