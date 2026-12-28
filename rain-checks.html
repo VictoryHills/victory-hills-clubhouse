@@ -15,6 +15,7 @@ input,textarea,select{width:100%;font-size:17px;padding:10px;border:2px solid #a
 button,.btn{display:block;width:100%;font-size:18px;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#2e7d32;color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
 button[hidden],.btn[hidden],.hint[hidden]{display:none!important}
 button.alt,.btn.alt{background:#a4c3a2;color:#1b2e1b}button.print{background:#1e5631;font-size:20px;padding:16px}
+button.danger,.btn.danger{background:#f3d6d6;color:#8b1e1e}button.danger:disabled,.btn.danger:disabled{opacity:.45;cursor:default}
 .hint{font-size:14px;color:#1e5631;opacity:.85;margin:8px 0 0;line-height:1.4}
 .note{background:#fff6d8;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;margin:0 0 4px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button,.row .chip{flex:1;min-width:64px;margin-top:0;width:auto}
@@ -26,7 +27,7 @@ button.alt,.btn.alt{background:#a4c3a2;color:#1b2e1b}button.print{background:#1e
 .slip-row:last-child{border-bottom:0}.slip-meta{font-size:14px;opacity:.85;margin-top:2px}
 .tag{display:inline-block;background:#ffe9a8;color:#5a4500;font-size:12px;padding:2px 8px;border-radius:8px;font-weight:700}
 .tag.ok{background:#c8e6c9;color:#1b5e20}
-.slip-actions{display:flex;flex-direction:column;gap:6px;min-width:132px}
+.slip-actions{display:flex;flex-direction:column;gap:6px;min-width:148px}
 .slip-actions button{margin:0;padding:10px;font-size:15px}
 .foot{text-align:center;font-size:13px;color:#1e5631;opacity:.72;margin:4px 0 8px;padding:10px 8px;line-height:1.4}
 #dollarWrap,#previewCard{display:none}#dollarWrap.on,#previewCard.on{display:block}
@@ -147,7 +148,8 @@ body.receipt-mode .print-root.measuring .receipt-slip{width:72mm;max-width:72mm;
 <input id="search" placeholder="e.g. VH-2026-001" autocomplete="off">
 <div id="log"></div>
 <button type="button" class="alt" id="exportBtn">Export CSV</button>
-<p class="hint">The log stays on this computer or iPad. Export CSV anytime to back it up or open it in Excel / Google Sheets.</p>
+<button type="button" class="danger" id="clearAllBtn" hidden>Clear All Slips</button>
+<p class="hint">The log stays on this computer or iPad. Export CSV anytime to back it up or open it in Excel / Google Sheets. Use Delete or Clear All Slips to remove test or unprinted slips.</p>
 </div>
 <p class="foot">Victory Hills Golf Course · 357 Pineview Drive, Elizabeth, PA 15037 · (412) 384-7730</p>
 </main>
@@ -317,9 +319,26 @@ function lastBatchSlips(){
   const ids=S.lastBatch||[];
   return ids.map(id=>S.slips.find(s=>s.id===id)).filter(Boolean);
 }
+function hideLastBatch(){
+  $('previewCard').classList.remove('on');
+  $('preview').innerHTML='';
+  $('printRoot').innerHTML='';
+  $('reprintBtn').hidden=true;
+}
+function refreshLastBatch(){
+  const batch=lastBatchSlips();
+  if(batch.length)showPreview(batch);
+  else hideLastBatch();
+}
+function syncClearAllBtn(){
+  const hasSlips=S.slips.length>0;
+  $('clearAllBtn').hidden=!hasSlips;
+  $('clearAllBtn').disabled=!hasSlips;
+}
 function drawLog(){
   const q=$('search').value.trim().toUpperCase();
   const rows=S.slips.filter(s=>!q||s.id.toUpperCase().includes(q)||(s.note||'').toUpperCase().includes(q));
+  syncClearAllBtn();
   if(!S.slips.length){$('log').innerHTML='<p class="hint">No rain checks issued yet.</p>';return}
   if(!rows.length){$('log').innerHTML='<p class="hint">No matching slips.</p>';return}
   $('log').innerHTML=rows.map(s=>`<div class="slip-row">
@@ -327,8 +346,32 @@ function drawLog(){
       <div class="slip-meta">${esc(pretty(s.issued))} · ${esc(creditLabel(s))}${s.note?' · '+esc(s.note):''}</div></div>
     <div class="slip-actions">${s.status==='Open'
       ?`<button type="button" data-redeem="${esc(s.id)}">Mark Redeemed</button>`
-      :`<button type="button" class="alt" data-undo="${esc(s.id)}">Undo</button>`}</div>
+      :`<button type="button" class="alt" data-undo="${esc(s.id)}">Undo</button>`}
+      <button type="button" class="danger" data-delete="${esc(s.id)}">Delete</button></div>
   </div>`).join('');
+}
+function deleteSlip(id){
+  const slip=S.slips.find(s=>s.id===id);if(!slip)return;
+  if(!confirm('Delete slip '+slip.id+' from the log?'))return;
+  S.slips=S.slips.filter(s=>s.id!==id);
+  S.lastBatch=(S.lastBatch||[]).filter(x=>x!==id);
+  save();
+  refreshLastBatch();
+  drawLog();
+}
+function clearAllSlips(){
+  const n=S.slips.length;
+  if(!n)return;
+  const label=n===1?'1 slip':n+' slips';
+  if(!confirm('Clear all '+label+' from this device\'s log and reset the slip numbering to 001? This clears the log so test slips can start fresh.'))return;
+  S.slips=[];
+  S.lastBatch=[];
+  S.nextSeq=1;
+  S.seqYear=yearFromIssue();
+  save();
+  $('nextSlip').value=slipId(S.seqYear,S.nextSeq);
+  hideLastBatch();
+  drawLog();
 }
 function exportCSV(){
   const head=['Slip Number','Issue Date','Expiration Date','Credit','Cart','Note','Status','Redeemed At'];
@@ -346,7 +389,7 @@ $('expires').value=addYear($('issued').value);
 syncNextFromYear();
 applyLayout();
 drawLog();
-if(S.lastBatch&&S.lastBatch.length)showPreview(lastBatchSlips());
+if(S.lastBatch&&S.lastBatch.length)refreshLastBatch();
 
 $('countChips').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;count=+b.dataset.n;$('countCustom').value='';[...$('countChips').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('countCustom').oninput=()=>{if($('countCustom').value)[...$('countChips').children].forEach(x=>x.classList.remove('on'))};
@@ -365,7 +408,10 @@ $('printBtn').onclick=()=>{const batch=issueBatch();if(batch)doPrint(batch)};
 $('reprintBtn').onclick=()=>doPrint(lastBatchSlips());
 $('search').oninput=drawLog;
 $('exportBtn').onclick=exportCSV;
+$('clearAllBtn').onclick=clearAllSlips;
 $('log').onclick=e=>{
+  const del=e.target.closest('[data-delete]');
+  if(del){deleteSlip(del.dataset.delete);return}
   const r=e.target.closest('[data-redeem],[data-undo]');if(!r)return;
   const id=r.dataset.redeem||r.dataset.undo;
   const slip=S.slips.find(s=>s.id===id);if(!slip)return;
@@ -373,5 +419,5 @@ $('log').onclick=e=>{
   else{slip.status='Open';slip.redeemedAt=null}
   save();drawLog();
 };
-window.addEventListener('beforeprint',()=>{if(!$('printRoot').innerHTML&&S.lastBatch.length)showPreview(lastBatchSlips());applyLayout();applyPageStyle()});
+window.addEventListener('beforeprint',()=>{if(!$('printRoot').innerHTML&&S.lastBatch.length)refreshLastBatch();applyLayout();applyPageStyle()});
 </script></body></html>
